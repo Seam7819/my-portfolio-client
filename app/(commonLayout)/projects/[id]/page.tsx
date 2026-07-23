@@ -21,17 +21,29 @@ export default async function ProjectDetail({
 }) {
   const { id } = await params;
 
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_API}/projects/${id}`,
-    { next: { revalidate: 3600 } }
-  );
+  let project: any = null;
 
-  if (!res.ok) return <div className="p-20 text-center text-white">Project Not Found</div>;
+  try {
+    const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "/api";
+    const url = baseApi.replace(/\/$/, "") + `/projects/${id}`;
 
-  const result = await res.json();
-  const project = result.data;
+    const res = await fetch(url, { next: { revalidate: 3600 } });
+    if (res.ok) {
+      const result = await res.json();
+      project = result?.data || result;
+    }
+  } catch (err) {
+    // ignore — we'll fallback to local sample data
+  }
 
-  if (!project) return <div className="p-20 text-center text-white">No project details found.</div>;
+  // Fallback: find the project from local projects list (sample or API fallback)
+  if (!project) {
+    const projects = await getAllProjects();
+    const list = Array.isArray(projects) ? projects : [];
+    project = list.find((p: any) => String(p.id) === String(id) || p.slug === id);
+  }
+
+  if (!project) return <div className="p-20 text-center text-white">Project Not Found</div>;
 
 
   const techStackItems = Array.isArray(project.techStack) ? project.techStack : [];

@@ -9,6 +9,7 @@ import * as motion from "framer-motion/client";
 
 export default async function ProjectsPage() {
   const projects = await getAllProjects();
+ 
 
   return (
     <section className="relative min-h-screen py-20 px-6 sm:px-12 lg:px-20 bg-background text-foreground transition-colors duration-500 overflow-hidden">

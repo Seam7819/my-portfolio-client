@@ -157,16 +157,22 @@ type ProjectCardProps = {
 
 export default function ProjectCard({ project }: ProjectCardProps) {
   const [mounted, setMounted] = useState(false);
-  const [imgSrc, setImgSrc] = useState<string>("/default.png");
+  const [imgSrc, setImgSrc] = useState<string>("/images/first-ecommerce.png");
 
 
   const fallbackImages: { [slug: string]: string } = {
-    "ecommerce-project": "/images/First-Ecommerce.png",
+    // map commonly used slugs to existing public images
+    "kidsbot": "/images/cartora-project01.png",
+    "producthub": "/images/producthub-preview.png",
+    "mom-baby-wear": "/images/Mom-Baby-Wear.png",
+    "cartora": "/images/cartora-project01.png",
+    "e-commerce": "/images/first-ecommerce.png",
+    "ecommerce": "/images/first-ecommerce.png",
+    "ecommerce-project": "/images/first-ecommerce.png",
     "volunteer-management-system": "/images/Volunteer-management.png",
-    "ManageMate": "/images/ManageMate.png",
-    "Digital-Wallet-System": "/images/Digital-wallet.png",
-    "Mom-Baby-Wear": "/images/Mom-Baby-Wear.png",
-    "ProductHub-Management": "/images/my-product.png", 
+    "managemate": "/images/ManageMate.png",
+    "digital-wallet-system": "/images/Digital-wallet.png",
+    "producthub-management": "/images/My-Product.png",
   };
 
   useEffect(() => {
@@ -220,8 +226,9 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
        
           onError={() => {
-            if (imgSrc !== fallbackImages[project.slug]) {
-              setImgSrc(fallbackImages[project.slug] || "/default.png");
+            const fb = fallbackImages[project.slug] || "/images/first-ecommerce.png";
+            if (imgSrc !== fb) {
+              setImgSrc(fb);
             }
           }}
         />
