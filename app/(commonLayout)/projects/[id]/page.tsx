@@ -24,19 +24,20 @@ export default async function ProjectDetail({
   let project: any = null;
 
   try {
-    const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "/api";
-    const url = baseApi.replace(/\/$/, "") + `/projects/${id}`;
+    const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "";
+    const url = baseApi ? baseApi.replace(/\/$/, "") + `/projects/${id}` : "";
 
-    const res = await fetch(url, { next: { revalidate: 3600 } });
-    if (res.ok) {
-      const result = await res.json();
-      project = result?.data || result;
+    if (url) {
+      const res = await fetch(url);
+      if (res.ok) {
+        const result = await res.json();
+        project = result?.data || result;
+      }
     }
   } catch (err) {
-    // ignore — we'll fallback to local sample data
+    console.warn("Project detail fetch failed, falling back to sample data", err);
   }
 
-  // Fallback: find the project from local projects list (sample or API fallback)
   if (!project) {
     const projects = await getAllProjects();
     const list = Array.isArray(projects) ? projects : [];

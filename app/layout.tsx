@@ -17,8 +17,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "My Portfolio",
+  title: "snu seam portfolio",
   description: "Portfolio website built with Next.js",
+  icons: {
+    icon: "/images/cartora-project01.png",
+    apple: "/images/cartora-project01.png",
+  },
 };
 
 export default function RootLayout({

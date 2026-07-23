@@ -27,12 +27,28 @@ export default function ContactPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const recipientEmail = "sultan.seam23@gmail.com";
+
+  const sendMailTo = () => {
+    const subject = encodeURIComponent(formData.subject || "Portfolio Contact Request");
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`
+    );
+    window.location.href = `mailto:${recipientEmail}?subject=${subject}&body=${body}`;
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "/api";
-    const url = baseApi.replace(/\/$/, "") + "/contacts";
+    const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "";
+    const url = baseApi ? `${baseApi.replace(/\/$/, "")}/contacts` : "";
+
+    if (!url) {
+      sendMailTo();
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await fetch(url, {
@@ -45,10 +61,12 @@ export default function ContactPage() {
         toast.success("✅ Message sent successfully!");
         setFormData({ name: "", email: "", subject: "", message: "" });
       } else {
-        toast.error("❌ Failed to send message.");
+        toast.error("⚠️ Backend failed, opening email client...");
+        sendMailTo();
       }
     } catch (error) {
-      toast.error("⚠️ Something went wrong!");
+      toast.error("⚠️ Failed to send via backend, opening email client...");
+      sendMailTo();
     } finally {
       setLoading(false);
     }

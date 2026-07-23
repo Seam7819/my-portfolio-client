@@ -20,8 +20,7 @@ export default function DashboardProjectsPage() {
       setLoading(true);
      
       const result = await getAllProjects();
-      const data = Array.isArray(result) ? result : result?.data || [];
-      setProjects(data);
+      setProjects(Array.isArray(result) ? result : []);
     } catch (error) {
       toast.error("Failed to fetch projects");
     } finally {

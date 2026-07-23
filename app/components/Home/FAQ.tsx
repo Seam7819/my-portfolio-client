@@ -5,26 +5,57 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus, HelpCircle } from "lucide-react";
 
+type FaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
+
 const FAQ = () => {
-  const [faqs, setFaqs] = useState([]);
+  const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  useEffect(() => {
-    const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "/api";
-    const url = baseApi.endsWith("/api") || baseApi.endsWith("/") ? `${baseApi.replace(/\/$/, "")}/faqs` : `${baseApi}/faqs`;
+  const SAMPLE_FAQS: FaqItem[] = [
+    {
+      id: "faq-1",
+      question: "How can I contact you?",
+      answer: "You can contact me via the Contact page or email: sultan.seam23@gmail.com",
+    },
+    {
+      id: "faq-2",
+      question: "What technologies do you use?",
+      answer: "I primarily use Next.js, React, TypeScript, Prisma, and PostgreSQL.",
+    },
+  ];
 
-    fetch(url)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        if (data.success) setFaqs(data.data);
-      })
-      .catch((error) => {
-        console.error("Failed to fetch FAQs", error);
-        setFaqs([]);
-      });
+  useEffect(() => {
+    const fetchFaqs = async () => {
+      const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "";
+      if (!baseApi) {
+        setFaqs(SAMPLE_FAQS);
+        return;
+      }
+
+      const endpoint = baseApi.replace(/\/$/, "") + "/faqs";
+
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) {
+          console.warn("FAQs API non-ok status", res.status);
+          setFaqs(SAMPLE_FAQS);
+          return;
+        }
+        const data = await res.json();
+        if (data && data.success) setFaqs(data.data || SAMPLE_FAQS);
+        else if (Array.isArray(data)) setFaqs(data);
+        else setFaqs(SAMPLE_FAQS);
+      } catch (err) {
+        console.warn("Failed to fetch FAQs, falling back to sample", err);
+        setFaqs(SAMPLE_FAQS);
+      }
+    };
+
+    fetchFaqs();
   }, []);
 
   if (faqs.length === 0) return null;

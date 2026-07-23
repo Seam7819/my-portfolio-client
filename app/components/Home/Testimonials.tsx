@@ -16,6 +16,30 @@ interface ITestimonial {
   avatar: string;
 }
 
+const SAMPLE_TESTIMONIALS: ITestimonial[] = [
+  {
+    id: "t1",
+    name: "Samira",
+    role: "Product Manager",
+    comment: "Excellent work — delivered fast and exceeded expectations.",
+    avatar: "/images/cartora-project01.png",
+  },
+  {
+    id: "t2",
+    name: "Arman",
+    role: "Founder",
+    comment: "Great communication and high-quality code.",
+    avatar: "/images/first-ecommerce.png",
+  },
+  {
+    id: "t3",
+    name: "Nadia",
+    role: "CTO",
+    comment: "Reliable developer — would hire again.",
+    avatar: "/images/Mom-Baby-Wear.png",
+  },
+];
+
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -36,23 +60,36 @@ const Testimonials = () => {
   useEffect(() => {
     const fetchTestimonials = async () => {
       try {
-    
-        const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "/api";
-        const url = baseApi.endsWith("/api") || baseApi.endsWith("/") ? `${baseApi.replace(/\/$/, "")}/testimonials` : `${baseApi}/testimonials`;
-        const res = await fetch(url);
+        const baseApi = process.env.NEXT_PUBLIC_BASE_API || process.env.NEXT_PUBLIC_API_URL || "";
+        const endpoint = baseApi ? baseApi.replace(/\/$/, "") + "/testimonials" : "/api/testimonials";
+
+        let res;
+        try {
+          res = await fetch(endpoint);
+        } catch (err) {
+          console.warn("Testimonials fetch failed, falling back to sample", err);
+          setTestimonials(SAMPLE_TESTIMONIALS);
+          return;
+        }
 
         if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
+          console.warn("Testimonials API returned non-ok response", res.status);
+          setTestimonials(SAMPLE_TESTIMONIALS);
+          return;
         }
-        
+
         const result = await res.json();
         if (result && result.success) {
           setTestimonials(result.data || []);
+        } else if (Array.isArray(result)) {
+          setTestimonials(result);
+        } else {
+          setTestimonials(SAMPLE_TESTIMONIALS);
         }
       } catch (error) {
         console.error("Failed to fetch testimonials", error);
   
-        setTestimonials([]);
+        setTestimonials(SAMPLE_TESTIMONIALS);
       } finally {
         setLoading(false);
       }

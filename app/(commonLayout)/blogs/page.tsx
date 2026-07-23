@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 
 import Hero from "@/app/components/Hero";
 import BlogCard from "@/app/components/modules/Blog/BlogCard";
+import { SAMPLE_BLOGS } from "@/lib/sampleBlogs";
 
 
 export default async function HomePage() {
@@ -22,6 +23,11 @@ export default async function HomePage() {
     }
   } catch (error) {
     console.error("Error fetching blogs:", error);
+  }
+
+  // Fallback to sample blogs when API is unavailable
+  if (!blogs || blogs.length === 0) {
+    blogs = SAMPLE_BLOGS;
   }
 
   return (
